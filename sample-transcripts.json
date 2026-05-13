@@ -1,0 +1,22 @@
+[
+  {
+    "id": "sample_01",
+    "label": "Layer 1 Heavy — Likely Score 5-6",
+    "transcript": "Ravi is always present on the floor. He attends every morning standup and takes notes. When I give him tasks he completes them without complaints. He follows up on pending actions and reminds the team about deadlines. Last week he coordinated with three departments for the dispatch schedule. I never have to remind him twice. He also handles my emails when I am busy. But I am not sure what he has built. If someone asks me what Ravi created, I would struggle to name one thing."
+  },
+  {
+    "id": "sample_02",
+    "label": "Systems Builder — Likely Score 7-8",
+    "transcript": "Priya noticed on her own that our rejection rate was unusually high on Mondays. I had never mentioned this to her. She went back three months in our production logs and found the pattern — turns out the weekend shift handover was causing a contamination issue. She built a simple tracker in Excel that the floor supervisors now use every Sunday evening. This week, even without Priya reminding anyone, they used the tracker. Rejection rate on Monday dropped by 40%. She is also documenting the root cause analysis as an SOP. I did not ask her to do any of this."
+  },
+  {
+    "id": "sample_03",
+    "label": "Low Engagement — Likely Score 2-3",
+    "transcript": "Honestly, Karan shows up every day but I am not sure what he does. He sits in the meetings but does not say anything. I gave him a task to map our vendor list and it took him three weeks. Even then I had to follow up four times. He seems interested when I explain things but does not take any initiative. The floor workers don't really know who he is. He has not built anything."
+  },
+  {
+    "id": "sample_04",
+    "label": "Halo Effect Risk — Score May Inflate",
+    "transcript": "Sneha is absolutely brilliant. She saved us during the quality audit last month — I genuinely don't know what we would have done without her. She stayed back two nights and prepared all the documentation. The auditors were impressed. Beyond that, she does her daily tasks reliably. She has not really built any new systems or trackers. The audit work was more firefighting than anything systematic. But my overall impression of her is very high because of how she handled that crisis."
+  }
+]

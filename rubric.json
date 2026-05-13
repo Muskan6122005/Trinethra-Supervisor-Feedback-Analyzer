@@ -1,0 +1,48 @@
+{
+  "bands": {
+    "need_attention": {
+      "range": [1, 3],
+      "label": "Need Attention",
+      "levels": {
+        "1": "Not Interested",
+        "2": "Lacks Discipline",
+        "3": "Motivated but Directionless"
+      }
+    },
+    "productivity": {
+      "range": [4, 6],
+      "label": "Productivity",
+      "levels": {
+        "4": "Careless and Inconsistent",
+        "5": "Consistent Performer",
+        "6": "Reliable and Productive"
+      }
+    },
+    "performance": {
+      "range": [7, 10],
+      "label": "Performance",
+      "levels": {
+        "7": "Problem Identifier",
+        "8": "Problem Solver",
+        "9": "Innovative and Experimental",
+        "10": "Exceptional Performer"
+      }
+    }
+  },
+  "kpis": {
+    "lead_generation": "New customers identified",
+    "lead_conversion": "Leads becoming paying customers",
+    "upselling": "Selling more to existing customers",
+    "cross_selling": "Selling additional products to existing customers",
+    "nps": "Customer satisfaction, fewer complaints",
+    "pat": "Profitability, cost reduction, waste reduction",
+    "tat": "Turnaround time, dispatch speed, deadline adherence",
+    "quality": "Defect rates, rejection rates, complaint rates"
+  },
+  "dimensions": {
+    "execution": "Does Fellow get things done without reminders?",
+    "systems_building": "Did Fellow CREATE something that runs WITHOUT them?",
+    "kpi_impact": "Is there measurable business impact?",
+    "change_management": "How does Fellow get floor workers to adopt new things?"
+  }
+}

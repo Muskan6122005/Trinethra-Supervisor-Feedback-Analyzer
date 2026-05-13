@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Trinethra — Supervisor Feedback Analyzer | DeepThought</title>
+<meta name="description" content="AI-assisted supervisor feedback analysis tool for DeepThought Fellows. Review structured draft assessments before finalizing."/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f0f2f5;color:#1a1a2e;min-height:100vh}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* Header */
+#app-header{background:#1a1a2e;color:#fff;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+#app-header h1{font-size:1.3rem;font-weight:700;letter-spacing:-0.3px}
+#app-header h1 span{color:#f59e0b}
+#app-header p{font-size:0.78rem;color:#94a3b8;margin-top:2px}
+.dt-badge{background:#f59e0b;color:#1a1a2e;font-size:0.7rem;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:0.5px}
+
+/* Layout */
+#main-layout{display:flex;gap:0;height:calc(100vh - 62px)}
+
+/* Left panel */
+#left-panel{width:38%;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;padding:24px}
+#left-panel h2{font-size:0.85rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px}
+#transcript{flex:1;width:100%;border:1.5px solid #e2e8f0;border-radius:8px;padding:14px;font-size:0.88rem;line-height:1.6;resize:none;font-family:'Inter',sans-serif;color:#1e293b;outline:none;transition:border-color 0.2s}
+#transcript:focus{border-color:#6366f1}
+#transcript::placeholder{color:#94a3b8}
+#run-btn{margin-top:14px;width:100%;padding:13px;background:#6366f1;color:#fff;border:none;border-radius:8px;font-size:0.95rem;font-weight:600;cursor:pointer;transition:background 0.2s}
+#run-btn:hover:not(:disabled){background:#4f46e5}
+#run-btn:disabled{background:#a5b4fc;cursor:not-allowed}
+#spinner-area{display:none;margin-top:14px;text-align:center;padding:12px;background:#f8faff;border-radius:8px;border:1px dashed #c7d2fe}
+.spinner{width:28px;height:28px;border:3px solid #e0e7ff;border-top-color:#6366f1;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#spinner-msg{font-size:0.82rem;color:#6366f1;font-weight:500}
+#char-count{font-size:0.75rem;color:#94a3b8;margin-top:6px;text-align:right}
+
+/* Samples */
+#sample-section{margin-top:16px;border-top:1px solid #f1f5f9;padding-top:14px}
+#sample-section p{font-size:0.78rem;color:#94a3b8;margin-bottom:8px;font-weight:500}
+.sample-btn{display:block;width:100%;text-align:left;background:#f8faff;border:1px solid #e0e7ff;border-radius:6px;padding:7px 10px;font-size:0.78rem;color:#4f46e5;cursor:pointer;margin-bottom:6px;font-family:'Inter',sans-serif;transition:background 0.15s}
+.sample-btn:hover{background:#ede9fe}
+
+/* Right panel */
+#right-panel{flex:1;overflow-y:auto;padding:24px 28px}
+#placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#94a3b8;text-align:center}
+#placeholder svg{margin-bottom:16px;opacity:0.3}
+#placeholder h3{font-size:1rem;font-weight:600;margin-bottom:6px;color:#cbd5e1}
+#placeholder p{font-size:0.83rem;max-width:320px;line-height:1.5}
+
+/* Banners */
+.banner{padding:10px 14px;border-radius:7px;font-size:0.83rem;font-weight:500;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+.banner-red{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
+.banner-orange{background:#fff7ed;border:1px solid #fed7aa;color:#c2410c}
+.banner-blue{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}
+.banner svg{flex-shrink:0;margin-top:1px}
+
+/* Section titles */
+.section-title{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;margin:24px 0 10px}
+.section-title:first-child{margin-top:0}
+
+/* Score card */
+#score-card{background:#fff;border-radius:12px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,0.07);border:1px solid #e2e8f0;margin-bottom:8px}
+.score-top{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.score-number{font-size:3rem;font-weight:800;line-height:1}
+.score-meta{flex:1}
+.score-label{font-size:1.1rem;font-weight:700;margin-bottom:4px}
+.score-band{display:inline-block;font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:0.5px}
+.band-na{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.band-prod{background:#fffbeb;color:#d97706;border:1px solid #fde68a}
+.band-perf{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.draft-badge{background:#fef9c3;color:#92400e;border:1px solid #fde68a;font-size:0.7rem;font-weight:700;padding:3px 9px;border-radius:4px;letter-spacing:0.5px;margin-left:8px}
+.score-verify{font-size:0.76rem;color:#94a3b8;margin-top:4px}
+.score-justification{font-size:0.86rem;line-height:1.6;color:#374151;border-top:1px solid #f1f5f9;padding-top:12px}
+.confidence-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.conf-label{font-size:0.75rem;color:#64748b;font-weight:500}
+.conf-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.conf-low{background:#ef4444}.conf-medium{background:#f59e0b}.conf-high{background:#22c55e}
+.conf-text{font-size:0.75rem;font-weight:600}
+
+/* Evidence */
+.evidence-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.06);border:1px solid #e2e8f0;margin-bottom:10px}
+.evidence-quote{font-style:italic;font-size:0.86rem;color:#374151;line-height:1.6;border-left:3px solid #c7d2fe;padding-left:12px;margin-bottom:10px}
+.evidence-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag{font-size:0.7rem;font-weight:600;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:0.4px}
+.tag-pos{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.tag-neg{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.tag-neu{background:#f8fafc;color:#64748b;border:1px solid #e2e8f0}
+.tag-dim{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.tag-l1{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.tag-l2{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+.evidence-interp{font-size:0.8rem;color:#64748b;line-height:1.5;margin-bottom:10px}
+.evidence-actions{display:flex;gap:8px}
+.ev-btn{padding:5px 14px;border-radius:6px;font-size:0.76rem;font-weight:600;cursor:pointer;border:1px solid;transition:all 0.15s;font-family:'Inter',sans-serif}
+.ev-accept{background:#f0fdf4;color:#16a34a;border-color:#bbf7d0}
+.ev-accept.active,.ev-accept:hover{background:#16a34a;color:#fff;border-color:#16a34a}
+.ev-reject{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.ev-reject.active,.ev-reject:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+
+/* KPI table */
+.kpi-grid{display:grid;gap:8px}
+.kpi-card{background:#fff;border-radius:8px;padding:13px 16px;border:1px solid #e2e8f0;box-shadow:0 1px 2px rgba(0,0,0,0.04);display:grid;grid-template-columns:110px 1fr 90px;gap:12px;align-items:center}
+.kpi-name{font-size:0.78rem;font-weight:700;color:#4f46e5;text-transform:uppercase;letter-spacing:0.4px}
+.kpi-evidence{font-size:0.82rem;color:#374151;line-height:1.4}
+.kpi-type{font-size:0.7rem;font-weight:700;padding:3px 8px;border-radius:4px;text-align:center}
+.kpi-sys{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.kpi-per{background:#fdf4ff;color:#9333ea;border:1px solid #e9d5ff}
+
+/* Gaps */
+.gap-card{background:#fff;border-radius:8px;padding:13px 16px;border-left:4px solid #f59e0b;border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
+.gap-dim{font-size:0.72rem;font-weight:700;color:#d97706;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.gap-detail{font-size:0.83rem;color:#374151;line-height:1.5}
+
+/* Follow-up questions */
+.fq-item{background:#fff;border-radius:8px;padding:14px 16px;border:1px solid #e2e8f0;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,0.04);display:flex;gap:12px}
+.fq-num{font-size:1rem;font-weight:800;color:#c7d2fe;flex-shrink:0;width:24px}
+.fq-content{}
+.fq-q{font-size:0.86rem;font-weight:600;color:#1e293b;margin-bottom:6px;line-height:1.4}
+.fq-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px}
+.fq-looking{font-size:0.78rem;color:#64748b;line-height:1.4}
+
+/* Footer */
+#app-footer{background:#fff;border-top:1px solid #e2e8f0;padding:10px 32px;font-size:0.76rem;color:#94a3b8;text-align:center}
+#error-banner{display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:0.83rem}
+</style>
+</head>
+<body>
+
+<header id="app-header">
+  <div>
+    <h1><span>Trinethra</span> — Supervisor Feedback Analyzer</h1>
+    <p>AI-assisted draft &nbsp;·&nbsp; Review before finalizing</p>
+  </div>
+  <span class="dt-badge">DEEPTHOUGHT</span>
+</header>
+
+<div id="main-layout">
+
+  <!-- LEFT PANEL -->
+  <aside id="left-panel">
+    <h2>Supervisor Transcript</h2>
+    <textarea id="transcript" placeholder="Paste the supervisor's spoken or written feedback about the Fellow here...&#10;&#10;Example: 'Ravi is always present on the floor. He attends every morning standup...'"></textarea>
+    <div id="char-count">0 characters</div>
+    <button id="run-btn" onclick="runAnalysis()">▶ Run Analysis</button>
+    <div id="spinner-area">
+      <div class="spinner"></div>
+      <div id="spinner-msg">Extracting evidence...</div>
+    </div>
+
+    <div id="sample-section">
+      <p>LOAD A SAMPLE TRANSCRIPT</p>
+      <button class="sample-btn" onclick="loadSample(0)">📋 Layer 1 Heavy (Score ~5-6)</button>
+      <button class="sample-btn" onclick="loadSample(1)">🔧 Systems Builder (Score ~7-8)</button>
+      <button class="sample-btn" onclick="loadSample(2)">⚠️ Low Engagement (Score ~2-3)</button>
+      <button class="sample-btn" onclick="loadSample(3)">🌟 Halo Effect Risk</button>
+    </div>
+  </aside>
+
+  <!-- RIGHT PANEL -->
+  <main id="right-panel">
+    <div id="placeholder">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      <h3>No analysis yet</h3>
+      <p>Paste a supervisor transcript on the left and click Run Analysis to generate a structured draft assessment.</p>
+    </div>
+    <div id="output" style="display:none"></div>
+  </main>
+
+</div>
+
+<footer id="app-footer">
+  ⚠️ This analysis is AI-generated. The intern's judgment takes precedence. All scores are draft suggestions pending human review.
+</footer>
+
+<script>
+const SAMPLES = [
+  "Ravi is always present on the floor. He attends every morning standup and takes notes. When I give him tasks he completes them without complaints. He follows up on pending actions and reminds the team about deadlines. Last week he coordinated with three departments for the dispatch schedule. I never have to remind him twice. He also handles my emails when I am busy. But I am not sure what he has built. If someone asks me what Ravi created, I would struggle to name one thing.",
+  "Priya noticed on her own that our rejection rate was unusually high on Mondays. I had never mentioned this to her. She went back three months in our production logs and found the pattern — turns out the weekend shift handover was causing a contamination issue. She built a simple tracker in Excel that the floor supervisors now use every Sunday evening. This week, even without Priya reminding anyone, they used the tracker. Rejection rate on Monday dropped by 40%. She is also documenting the root cause analysis as an SOP. I did not ask her to do any of this.",
+  "Honestly, Karan shows up every day but I am not sure what he does. He sits in the meetings but does not say anything. I gave him a task to map our vendor list and it took him three weeks. Even then I had to follow up four times. He seems interested when I explain things but does not take any initiative. The floor workers don't really know who he is. He has not built anything.",
+  "Sneha is absolutely brilliant. She saved us during the quality audit last month — I genuinely don't know what we would have done without her. She stayed back two nights and prepared all the documentation. The auditors were impressed. Beyond that, she does her daily tasks reliably. She has not really built any new systems or trackers. The audit work was more firefighting than anything systematic. But my overall impression of her is very high because of how she handled that crisis."
+];
+
+const SPINNER_MSGS = [
+  "Extracting evidence...",
+  "Mapping KPIs...",
+  "Identifying gaps...",
+  "Generating follow-up questions...",
+  "Calibrating score against rubric...",
+  "Checking for supervisor bias..."
+];
+
+let spinnerInterval = null;
+let spinnerIdx = 0;
+
+document.getElementById('transcript').addEventListener('input', function() {
+  document.getElementById('char-count').textContent = this.value.length + ' characters';
+});
+
+function loadSample(idx) {
+  const ta = document.getElementById('transcript');
+  ta.value = SAMPLES[idx];
+  document.getElementById('char-count').textContent = ta.value.length + ' characters';
+}
+
+function startSpinner() {
+  spinnerIdx = 0;
+  document.getElementById('spinner-area').style.display = 'block';
+  document.getElementById('spinner-msg').textContent = SPINNER_MSGS[0];
+  spinnerInterval = setInterval(() => {
+    spinnerIdx = (spinnerIdx + 1) % SPINNER_MSGS.length;
+    document.getElementById('spinner-msg').textContent = SPINNER_MSGS[spinnerIdx];
+  }, 3000);
+}
+
+function stopSpinner() {
+  clearInterval(spinnerInterval);
+  document.getElementById('spinner-area').style.display = 'none';
+}
+
+async function runAnalysis() {
+  const transcript = document.getElementById('transcript').value.trim();
+  if (!transcript) { alert('Please paste a transcript first.'); return; }
+
+  document.getElementById('run-btn').disabled = true;
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('output').style.display = 'none';
+  document.getElementById('output').innerHTML = '';
+  startSpinner();
+
+  try {
+    const res = await fetch('http://localhost:8000/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({transcript})
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || 'Server error');
+    }
+    const data = await res.json();
+    renderOutput(data);
+  } catch(e) {
+    document.getElementById('placeholder').style.display = 'flex';
+    document.getElementById('output').style.display = 'none';
+    alert('Error: ' + e.message + '\n\nMake sure the backend is running: uvicorn main:app --reload --port 8000');
+  } finally {
+    stopSpinner();
+    document.getElementById('run-btn').disabled = false;
+  }
+}
+
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function bandClass(band) {
+  if (!band) return 'band-na';
+  const b = band.toLowerCase();
+  if (b.includes('need')) return 'band-na';
+  if (b.includes('prod')) return 'band-prod';
+  if (b.includes('perf')) return 'band-perf';
+  return 'band-na';
+}
+
+function scoreColor(v) {
+  if (v <= 3) return '#dc2626';
+  if (v <= 6) return '#d97706';
+  return '#16a34a';
+}
+
+function confDot(c) {
+  if (!c) return '';
+  const cls = c === 'low' ? 'conf-low' : c === 'medium' ? 'conf-medium' : 'conf-high';
+  return `<span class="conf-dot ${cls}"></span>`;
+}
+
+function sigTag(s) {
+  if (s === 'positive') return '<span class="tag tag-pos">✓ Positive</span>';
+  if (s === 'negative') return '<span class="tag tag-neg">✗ Negative</span>';
+  return '<span class="tag tag-neu">◦ Neutral</span>';
+}
+
+function layerTag(l) {
+  if (l === 'layer2') return '<span class="tag tag-l2">Layer 2 — Systems</span>';
+  return '<span class="tag tag-l1">Layer 1 — Execution</span>';
+}
+
+function dimTag(d) {
+  const labels = {execution:'Execution', systems_building:'Systems Building', kpi_impact:'KPI Impact', change_management:'Change Mgmt'};
+  return `<span class="tag tag-dim">${esc(labels[d] || d)}</span>`;
+}
+
+function kpiLabel(k) {
+  const m = {lead_generation:'Lead Generation', lead_conversion:'Lead Conversion', upselling:'Upselling', cross_selling:'Cross-Selling', nps:'NPS', pat:'PAT', tat:'TAT', quality:'Quality'};
+  return m[k] || k;
+}
+
+function renderOutput(d) {
+  let html = '';
+
+  // Banners
+  const conf = d.score && d.score.confidence;
+  if (conf === 'low') {
+    html += `<div class="banner banner-red"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Low confidence — transcript may be too short or ambiguous. More context needed before scoring.</div>`;
+  }
+  if (d.score && d.score.biasWarning) {
+    html += `<div class="banner banner-orange"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Possible bias detected: ${esc(d.score.biasWarning)}</div>`;
+  }
+
+  // Score card
+  const sv = d.score || {};
+  html += `<p class="section-title">Score Card</p>
+  <div id="score-card">
+    <div class="score-top">
+      <div class="score-number" style="color:${scoreColor(sv.value)}">${esc(sv.value)}</div>
+      <div class="score-meta">
+        <div class="score-label">${esc(sv.label)} <span class="draft-badge">DRAFT</span></div>
+        <span class="score-band ${bandClass(sv.band)}">${esc(sv.band)}</span>
+        <div class="score-verify">Suggested score — verify with evidence below</div>
+      </div>
+    </div>
+    <div class="score-justification">${esc(sv.justification)}</div>
+    <div class="confidence-row">
+      <span class="conf-label">Confidence:</span>
+      ${confDot(sv.confidence)}
+      <span class="conf-text" style="color:${conf==='low'?'#ef4444':conf==='medium'?'#f59e0b':'#22c55e'}">${esc(sv.confidence ? sv.confidence.toUpperCase() : '')}</span>
+    </div>
+  </div>`;
+
+  // Evidence
+  html += `<p class="section-title">Evidence</p>`;
+  (d.evidence || []).forEach((ev, i) => {
+    html += `<div class="evidence-card">
+      <div class="evidence-quote">"${esc(ev.quote)}"</div>
+      <div class="evidence-tags">${sigTag(ev.signal)}${dimTag(ev.dimension)}${layerTag(ev.layer)}</div>
+      <div class="evidence-interp">${esc(ev.interpretation)}</div>
+      <div class="evidence-actions">
+        <button class="ev-btn ev-accept" id="acc-${i}" onclick="toggleEv('acc',${i})">✓ Accept</button>
+        <button class="ev-btn ev-reject" id="rej-${i}" onclick="toggleEv('rej',${i})">✗ Reject</button>
+      </div>
+    </div>`;
+  });
+
+  // KPI Mapping
+  html += `<p class="section-title">KPI Mapping</p><div class="kpi-grid">`;
+  (d.kpiMapping || []).forEach(k => {
+    const typeClass = k.systemOrPersonal === 'system' ? 'kpi-sys' : 'kpi-per';
+    const typeLabel = k.systemOrPersonal === 'system' ? 'System' : 'Personal';
+    html += `<div class="kpi-card">
+      <div class="kpi-name">${esc(kpiLabel(k.kpi))}</div>
+      <div class="kpi-evidence">${esc(k.evidence)}</div>
+      <div class="kpi-type ${typeClass}">${typeLabel}</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Gaps
+  html += `<p class="section-title">Coverage Gaps</p>`;
+  (d.gaps || []).forEach(g => {
+    html += `<div class="gap-card"><div class="gap-dim">⚠ ${esc(g.dimension ? g.dimension.replace('_',' ').toUpperCase() : '')}</div><div class="gap-detail">${esc(g.detail)}</div></div>`;
+  });
+
+  // Follow-up questions
+  html += `<p class="section-title">Follow-Up Questions</p>`;
+  (d.followUpQuestions || []).forEach((fq, i) => {
+    html += `<div class="fq-item">
+      <div class="fq-num">${i+1}</div>
+      <div class="fq-content">
+        <div class="fq-q">${esc(fq.question)}</div>
+        <div class="fq-meta"><span class="tag tag-dim">${esc(fq.targetGap ? fq.targetGap.replace('_',' ') : '')}</span></div>
+        <div class="fq-looking">Looking for: ${esc(fq.lookingFor)}</div>
+      </div>
+    </div>`;
+  });
+
+  const out = document.getElementById('output');
+  out.innerHTML = html;
+  out.style.display = 'block';
+}
+
+function toggleEv(type, idx) {
+  const accBtn = document.getElementById('acc-' + idx);
+  const rejBtn = document.getElementById('rej-' + idx);
+  if (type === 'acc') {
+    accBtn.classList.toggle('active');
+    rejBtn.classList.remove('active');
+  } else {
+    rejBtn.classList.toggle('active');
+    accBtn.classList.remove('active');
+  }
+}
+</script>
+</body>
+</html>
